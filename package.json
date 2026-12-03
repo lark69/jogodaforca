@@ -1,0 +1,8 @@
+{
+  "name": "jogo-da-forca",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jogo da forca com Node.js e JavaScript puro",
+  "scripts": { "start": "node server.js", "test": "node --test" },
+  "engines": { "node": ">=22" }
+}
