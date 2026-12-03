@@ -10,6 +10,12 @@
 <body>
   <main data-ui>
     <header><p>Uma letra de cada vez.</p><h1>Jogo da Forca</h1><p>Descubra a palavra antes de cometer seis erros.</p></header>
+    <section class="placar" aria-label="Placar da sessão" aria-live="polite" aria-atomic="true">
+      <span>Partidas acertadas: <strong id="acertos">0</strong></span>
+      <span>Partidas erradas: <strong id="partidas-erradas">0</strong></span>
+      <span>Streak atual: <strong id="streak-atual">0</strong></span>
+      <span>Maior streak; <strong id="maior-streak">0</strong></span>
+    </section>
     <section class="partida" aria-label="Partida">
       <figure>
         <svg viewBox="0 0 240 260" role="img" aria-labelledby="desenho-titulo">
@@ -24,10 +30,7 @@
             <path data-parte="perna-direita" d="M160 160L190 205" hidden/>
           </g>
         </svg>
-        <figcaption class="placar" aria-live="polite" aria-atomic="true">
-          <span>Erros: <strong id="erros">0</strong>/6</span>
-          <span>Acertos: <strong id="acertos">0</strong></span>
-        </figcaption>
+        <figcaption>Erros da rodada: <strong id="erros">0</strong>/6</figcaption>
       </figure>
       <div class="controles">
         <p id="status" role="status" aria-live="polite">Preparando a partida…</p>
@@ -35,7 +38,7 @@
         <p class="tentativas">Letras tentadas: <span id="tentadas">Nenhuma</span></p>
         <div id="teclado" aria-label="Escolha uma letra"></div>
         <button id="nova-partida" type="button">Nova partida</button>
-        <p class="dica">Use os botões ou as letras do seu teclado. Cada letra correta vale um acerto.</p>
+        <p class="dica">Use os botões ou as letras do seu teclado. O placar vale enquanto esta página estiver aberta.</p>
       </div>
     </section>
     <noscript>Ative o JavaScript para jogar.</noscript>

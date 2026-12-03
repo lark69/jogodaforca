@@ -3,6 +3,9 @@
 const palavraEl = document.getElementById('palavra');
 const errosEl = document.getElementById('erros');
 const acertosEl = document.getElementById('acertos');
+const partidasErradasEl = document.getElementById('partidas-erradas');
+const streakAtualEl = document.getElementById('streak-atual');
+const maiorStreakEl = document.getElementById('maior-streak');
 const tentadasEl = document.getElementById('tentadas');
 const statusEl = document.getElementById('status');
 const tecladoEl = document.getElementById('teclado');
@@ -12,6 +15,10 @@ const titulo = document.getElementById('desenho-titulo');
 let palavra = '';
 let tentadas = new Set();
 let erros = 0;
+let acertos = 0;
+let partidasErradas = 0;
+let streakAtual = 0;
+let maiorStreak = 0;
 let encerrada = true;
 let carregando = false;
 
@@ -33,7 +40,10 @@ function renderizar() {
     palavraEl.append(item);
   }
   errosEl.textContent = String(erros);
-  acertosEl.textContent = String([...tentadas].filter(letra => palavra.includes(letra)).length);
+  acertosEl.textContent = String(acertos);
+  partidasErradasEl.textContent = String(partidasErradas);
+  streakAtualEl.textContent = String(streakAtual);
+  maiorStreakEl.textContent = String(maiorStreak);
   tentadasEl.textContent = [...tentadas].join(', ') || 'Nenhuma';
   partes.forEach((parte, indice) => { parte.toggleAttribute('hidden', indice >= erros); });
   titulo.textContent = `Forca: ${erros} de 6 erros`;
@@ -53,6 +63,14 @@ function palpitar(valor) {
   if (!palavra.includes(letra)) erros++;
   const venceu = [...palavra].every(item => tentadas.has(item));
   encerrada = venceu || erros >= 6;
+  if (venceu) {
+    acertos++;
+    streakAtual++;
+    maiorStreak = Math.max(maiorStreak, streakAtual);
+  } else if (encerrada) {
+    partidasErradas++;
+    streakAtual = 0;
+  }
   statusEl.textContent = venceu ? 'Você venceu! Palavra descoberta.'
     : encerrada ? `Fim de jogo! A palavra era ${palavra}.`
     : 'Escolha a próxima letra.';

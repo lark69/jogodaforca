@@ -10,7 +10,7 @@ function elemento() {
     addEventListener(event, fn) { this.listeners[event] = fn; } };
 }
 async function partida(fetcher = async () => ({ ok: true, json: async () => ({ palavra: 'NODE' }) })) {
-  const ids = Object.fromEntries(['palavra','erros','acertos','teclado','status','nova-partida','tentadas','desenho-titulo'].map(id => [id, elemento()]));
+  const ids = Object.fromEntries(['palavra','erros','acertos','partidas-erradas','streak-atual','maior-streak','teclado','status','nova-partida','tentadas','desenho-titulo'].map(id => [id, elemento()]));
   const partes = Array.from({ length: 6 }, () => {
     const atributos = new Set(['hidden']);
     return {
@@ -88,33 +88,69 @@ test('SVG mantém as seis partes na ordem do desenho', () => {
   assert.deepEqual(nomes, ['cabeca', 'tronco', 'braco-esquerdo', 'braco-direito', 'perna-esquerda', 'perna-direita']);
 });
 
-test('conta palpites corretos únicos, erros e zera os dois na nova partida', async () => {
-  const { ids, partes, tecla } = await partida(async () => ({ ok: true, json: async () => ({ palavra: 'TERMINAL' }) }));
+test('duas vitórias acumulam placar e recorde sem duplicar após o fim', async () => {
+  const { ids, tecla } = await partida();
   assert.equal(ids.acertos.textContent, '0');
-  assert.equal(ids.erros.textContent, '0');
-  tecla('t'); tecla('T');
-  assert.equal(ids.acertos.textContent, '1');
-  assert.equal(ids.erros.textContent, '0');
-  tecla('Z'); tecla('z');
-  assert.equal(ids.acertos.textContent, '1');
-  assert.equal(ids.erros.textContent, '1');
-  assert.equal(partes[0].hasAttribute('hidden'), false);
-  tecla('1'); tecla('Enter');
-  assert.equal(ids.acertos.textContent, '1');
-  assert.equal(ids.erros.textContent, '1');
+  assert.equal(ids['partidas-erradas'].textContent, '0');
+  assert.equal(ids['streak-atual'].textContent, '0');
+  assert.equal(ids['maior-streak'].textContent, '0');
+  for (let rodada = 1; rodada <= 2; rodada++) {
+    tecla('n'); tecla('N');
+    assert.equal(ids.acertos.textContent, String(rodada - 1));
+    for (const letra of 'ODE') tecla(letra);
+    tecla('Z'); tecla('E');
+    assert.equal(ids.acertos.textContent, String(rodada));
+    assert.equal(ids['streak-atual'].textContent, String(rodada));
+    assert.equal(ids['maior-streak'].textContent, String(rodada));
+    assert.equal(ids['partidas-erradas'].textContent, '0');
+    await ids['nova-partida'].listeners.click();
+    assert.equal(ids.acertos.textContent, String(rodada));
+    assert.equal(ids['streak-atual'].textContent, String(rodada));
+    assert.equal(ids['maior-streak'].textContent, String(rodada));
+    assert.equal(ids.erros.textContent, '0');
+  }
+});
+test('derrota conta uma vez, zera sequência e preserva recorde na nova partida', async () => {
+  const { ids, partes, tecla } = await partida();
+  for (let rodada = 0; rodada < 2; rodada++) {
+    for (const letra of 'NODE') tecla(letra);
+    await ids['nova-partida'].listeners.click();
+  }
+  for (const letra of 'ABCFGH') tecla(letra);
+  tecla('Z'); tecla('N');
+  assert.equal(ids.erros.textContent, '6');
+  assert.equal(ids.acertos.textContent, '2');
+  assert.equal(ids['partidas-erradas'].textContent, '1');
+  assert.equal(ids['streak-atual'].textContent, '0');
+  assert.equal(ids['maior-streak'].textContent, '2');
   await ids['nova-partida'].listeners.click();
-  assert.equal(ids.acertos.textContent, '0');
   assert.equal(ids.erros.textContent, '0');
   assert(partes.every(parte => parte.hasAttribute('hidden')));
+  assert.equal(ids.acertos.textContent, '2');
+  assert.equal(ids['partidas-erradas'].textContent, '1');
+  assert.equal(ids['streak-atual'].textContent, '0');
+  assert.equal(ids['maior-streak'].textContent, '2');
+  for (const letra of 'NODE') tecla(letra);
+  assert.equal(ids['streak-atual'].textContent, '1');
+  assert.equal(ids['maior-streak'].textContent, '2');
 });
-test('letra presente várias vezes vale um acerto e fim bloqueia contagem', async () => {
-  const { ids, tecla } = await partida(async () => ({ ok: true, json: async () => ({ palavra: 'ROTA' }) }));
-  for (const letra of 'ROTA') tecla(letra);
-  assert.equal(ids.acertos.textContent, '4');
-  tecla('Z');
-  assert.equal(ids.erros.textContent, '0');
-  const repetida = await partida(async () => ({ ok: true, json: async () => ({ palavra: 'JAVASCRIPT' }) }));
-  repetida.tecla('A');
-  assert.equal(repetida.ids.acertos.textContent, '1');
-  assert.equal(repetida.ids.palavra.children.filter(item => item.textContent === 'A').length, 2);
+test('reiniciar rodada incompleta e falhar na API não altera placar', async () => {
+  let falhar = false;
+  const { ids, tecla } = await partida(async () => {
+    if (falhar) throw new Error('offline');
+    return { ok: true, json: async () => ({ palavra: 'NODE' }) };
+  });
+  for (const letra of 'NODE') tecla(letra);
+  await ids['nova-partida'].listeners.click();
+  tecla('A'); tecla('N');
+  await ids['nova-partida'].listeners.click();
+  falhar = true;
+  await ids['nova-partida'].listeners.click();
+  assert.equal(ids.acertos.textContent, '1');
+  assert.equal(ids['partidas-erradas'].textContent, '0');
+  assert.equal(ids['streak-atual'].textContent, '1');
+  assert.equal(ids['maior-streak'].textContent, '1');
+});
+test('recorde usa o texto solicitado na interface', () => {
+  assert.match(fs.readFileSync('public/index.html', 'utf8'), /Maior streak; <strong id="maior-streak">0<\/strong>/);
 });
