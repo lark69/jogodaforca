@@ -10,7 +10,7 @@ function elemento() {
     addEventListener(event, fn) { this.listeners[event] = fn; } };
 }
 async function partida(fetcher = async () => ({ ok: true, json: async () => ({ palavra: 'NODE' }) })) {
-  const ids = Object.fromEntries(['palavra','erros','acertos','partidas-erradas','streak-atual','maior-streak','teclado','status','nova-partida','tentadas','desenho-titulo'].map(id => [id, elemento()]));
+  const ids = Object.fromEntries(['palavra','erros','acertos','partidas-erradas','streak-atual','maior-streak','nivel','teclado','status','nova-partida','tentadas','desenho-titulo'].map(id => [id, elemento()]));
   const partes = Array.from({ length: 6 }, () => {
     const atributos = new Set(['hidden']);
     return {
@@ -153,4 +153,28 @@ test('reiniciar rodada incompleta e falhar na API não altera placar', async () 
 });
 test('recorde usa o texto solicitado na interface', () => {
   assert.match(fs.readFileSync('public/index.html', 'utf8'), /Maior streak; <strong id="maior-streak">0<\/strong>/);
+});
+
+test('vitórias avançam a dificuldade e derrota mantém o nível', async () => {
+  const pedidos = [];
+  const { ids, tecla } = await partida(async url => {
+    pedidos.push(url);
+    return { ok: true, json: async () => ({ palavra: 'NODE' }) };
+  });
+  assert.equal(pedidos.at(-1), '/api/palavra?nivel=1');
+  assert.equal(ids.nivel.textContent, '1 — Fácil');
+  for (const letra of 'NODE') tecla(letra);
+  await ids['nova-partida'].listeners.click();
+  assert.equal(pedidos.at(-1), '/api/palavra?nivel=2');
+  assert.equal(ids.nivel.textContent, '2 — Médio');
+  for (const letra of 'ABCFGH') tecla(letra);
+  await ids['nova-partida'].listeners.click();
+  assert.equal(pedidos.at(-1), '/api/palavra?nivel=2');
+  for (const letra of 'NODE') tecla(letra);
+  await ids['nova-partida'].listeners.click();
+  assert.equal(pedidos.at(-1), '/api/palavra?nivel=3');
+  assert.equal(ids.nivel.textContent, '3 — Difícil');
+  for (const letra of 'NODE') tecla(letra);
+  await ids['nova-partida'].listeners.click();
+  assert.equal(pedidos.at(-1), '/api/palavra?nivel=3');
 });

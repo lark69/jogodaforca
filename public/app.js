@@ -1,5 +1,10 @@
 'use strict';
 
+const nivelEl = document.getElementById('nivel');
+const nomesNiveis = ['Fácil', 'Médio', 'Difícil'];
+let nivel = 1;
+let proximoNivel = 1;
+
 const palavraEl = document.getElementById('palavra');
 const errosEl = document.getElementById('erros');
 const acertosEl = document.getElementById('acertos');
@@ -39,6 +44,7 @@ function renderizar() {
     item.textContent = encerrada || tentadas.has(letra) ? letra : '_';
     palavraEl.append(item);
   }
+  nivelEl.textContent = `${nivel} — ${nomesNiveis[nivel - 1]}`;
   errosEl.textContent = String(erros);
   acertosEl.textContent = String(acertos);
   partidasErradasEl.textContent = String(partidasErradas);
@@ -64,6 +70,7 @@ function palpitar(valor) {
   const venceu = [...palavra].every(item => tentadas.has(item));
   encerrada = venceu || erros >= 6;
   if (venceu) {
+    proximoNivel = Math.min(nivel + 1, 3);
     acertos++;
     streakAtual++;
     maiorStreak = Math.max(maiorStreak, streakAtual);
@@ -81,13 +88,14 @@ async function novaPartida() {
   if (carregando) return;
   carregando = true;
   encerrada = true;
+  nivel = proximoNivel;
   palavra = '';
   tentadas = new Set();
   erros = 0;
   statusEl.textContent = 'Buscando uma nova palavra…';
   renderizar();
   try {
-    const resposta = await fetch('/api/palavra', { cache: 'no-store' });
+    const resposta = await fetch(`/api/palavra?nivel=${nivel}`, { cache: 'no-store' });
     if (!resposta.ok) throw new Error('Falha na API');
     const dados = await resposta.json();
     if (typeof dados.palavra !== 'string' || !/^[A-Z]+$/.test(dados.palavra)) throw new Error('Palavra inválida');

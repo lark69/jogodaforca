@@ -18,3 +18,9 @@ Para rodar os testes:
 ```sh
 npm test
 ```
+
+## Níveis
+
+O jogo começa no fácil (3–4 letras). Uma vitória libera o médio (5–6 letras); outra libera o difícil (7 ou mais). Ao perder, você continua no mesmo nível. O placar e o nível valem enquanto a página estiver aberta.
+
+As palavras são sorteadas dentro de cada nível. JAVASCRIPT fica sem espaço para jogar letra por letra.
