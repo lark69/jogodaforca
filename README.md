@@ -1,47 +1,44 @@
 # Jogo da Forca
 
-Node.js, HTML, CSS e JavaScript puro, sem dependências externas. Descubra palavras de programação usando o teclado físico ou os botões. Seis erros encerram a partida; **Nova partida** busca outra palavra aleatória (ela pode se repetir).
+Um jogo simples com Node.js, HTML, CSS e JavaScript puro. Escolha as letras pelo teclado ou pelos botões. A cada erro aparece uma parte do boneco; no sexto, a partida termina. Para começar outra, clique em **Nova partida**.
 
-## Executar localmente
+## Rodar no computador
 
-Requer Node.js 22 ou superior e npm.
+Instale o Node.js 22 ou superior. Na pasta do projeto, rode:
 
 ```sh
 npm install
 npm start
 ```
 
-Abra http://localhost:3000. Para outra porta, use `PORT=8080 npm start`.
+Abra http://localhost:3000. Se a porta estiver ocupada, use `PORT=8080 npm start` e abra http://localhost:8080.
+
+Para rodar os testes:
 
 ```sh
 npm test
 ```
 
-Os testes verificam API HTTP, arquivos estáticos e regras do jogo com DOM simulado. Precisam abrir a porta local 3199. Não substituem uma inspeção visual em navegador.
+Os testes usam a porta 3199 e cobrem a API, os arquivos da página, as regras do jogo e as seis partes do boneco, incluindo o reset.
 
-`GET /api/palavra` retorna, por exemplo, `{"palavra":"NODE"}`. O servidor entrega os arquivos de `public/`. A palavra é enviada ao navegador: este é um jogo casual, sem proteção contra consulta pelo DevTools.
+## Publicar na Render
 
-## Integrar na principal
+No painel da Render, crie um **Web Service** e conecte o repositório `https://github.com/lark69/jogodaforca.git`.
 
-A branch de trabalho já existente foi preservada. Neste repositório a principal é `master`.
+Use estas configurações:
 
-```sh
-git switch master
-git merge --ff-only feat/forca-ui-e-logica
-npm test
-git push origin master
-```
+| Campo | Valor |
+| --- | --- |
+| Branch | `main` |
+| Runtime | Node |
+| Root Directory | Deixe vazio |
+| Build Command | `npm install` |
+| Start Command | `npm start` |
 
-Se a principal tiver avançado, faça a integração por pull request e resolva eventuais conflitos antes do merge. Configure um remoto `origin` caso ainda não exista.
+Crie o serviço e aguarde o deploy. Abra a URL que a Render mostrar e teste uma partida. A rota `/api/palavra` deve retornar algo como `{"palavra":"NODE"}`.
 
-## Deploy na Render
+O servidor usa a porta definida em `PORT`, com 3000 como padrão, e escuta em `0.0.0.0`.
 
-1. Envie o repositório ao GitHub/GitLab/Bitbucket.
-2. Na Render, crie um **Web Service** e conecte o repositório.
-3. Selecione a branch integrada (`master` neste projeto), runtime **Node** e a raiz do repositório.
-4. Defina **Build Command** como `npm install` e **Start Command** como `npm start`.
-5. Crie o serviço e aguarde a URL pública. Verifique a página e `/api/palavra`.
+Se o repositório não aparecer na lista, confira se o GitHub conectado à Render é o da conta certa. Nas configurações do GitHub, vá a **Applications → Installed GitHub Apps → Render → Configure** e permita acesso a `lark69/jogodaforca`. Salve e atualize a lista na Render. No serviço, confira se a branch selecionada é `main`.
 
-O servidor usa `process.env.PORT || 3000` e escuta em `0.0.0.0`, aceitando a porta fornecida pela Render. Não é necessário configurar uma porta fixa nem criar um Static Site separado.
-
-Referência: [documentação oficial de deploy Node na Render](https://render.com/docs/deploy-node-express-app).
+Veja também a [configuração do GitHub na Render](https://render.com/docs/git-provider).
