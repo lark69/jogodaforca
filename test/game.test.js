@@ -11,7 +11,13 @@ function elemento() {
 }
 async function partida(fetcher = async () => ({ ok: true, json: async () => ({ palavra: 'NODE' }) })) {
   const ids = Object.fromEntries(['palavra','erros','teclado','status','nova-partida','tentadas','desenho-titulo'].map(id => [id, elemento()]));
-  const partes = Array.from({ length: 6 }, elemento);
+  const partes = Array.from({ length: 6 }, () => {
+    const atributos = new Set(['hidden']);
+    return {
+      hasAttribute: nome => atributos.has(nome),
+      toggleAttribute(nome, ativo) { if (ativo) atributos.add(nome); else atributos.delete(nome); }
+    };
+  });
   const document = { getElementById: id => ids[id], querySelectorAll: () => partes, createElement: elemento, listeners: {}, addEventListener(event, fn) { this.listeners[event] = fn; } };
   vm.runInNewContext(fs.readFileSync('public/app.js', 'utf8'), { document, fetch: fetcher });
   await new Promise(resolve => setImmediate(resolve));
@@ -30,11 +36,11 @@ test('seis erros encerram, revelam palavra e reinício limpa tudo', async () => 
   for (const key of 'ABCFGHZ') tecla(key);
   assert.equal(ids.erros.textContent, '6');
   assert.match(ids.status.textContent, /NODE/);
-  assert(partes.every(p => !p.hidden));
+  assert(partes.every(p => !p.hasAttribute('hidden')));
   await ids['nova-partida'].listeners.click();
   assert.equal(ids.erros.textContent, '0');
   assert.equal(ids.tentadas.textContent, 'Nenhuma');
-  assert(partes.every(p => p.hidden));
+  assert(partes.every(p => p.hasAttribute('hidden')));
   assert(ids.teclado.children.every(b => !b.disabled));
 });
 test('falha da API permite tentar novamente e bloqueia palpites', async () => {
@@ -56,4 +62,28 @@ test('resposta inválida da API mantém partida bloqueada', async () => {
   const { ids } = await partida(async () => ({ ok: true, json: async () => ({ palavra: '' }) }));
   assert.match(ids.status.textContent, /Não foi possível/);
   assert(ids.teclado.children.every(b => b.disabled));
+});
+
+test('cada erro revela uma parte na ordem e nova partida oculta todas', async () => {
+  const { ids, partes, tecla } = await partida();
+  assert(partes.every(parte => parte.hasAttribute('hidden')));
+  for (const [indice, letra] of Array.from('ABCFGH').entries()) {
+    tecla(letra);
+    assert.equal(ids.erros.textContent, String(indice + 1));
+    partes.forEach((parte, posicao) => {
+      assert.equal(parte.hasAttribute('hidden'), posicao > indice);
+    });
+  }
+  tecla('Z');
+  assert.equal(ids.erros.textContent, '6');
+  await ids['nova-partida'].listeners.click();
+  assert(partes.every(parte => parte.hasAttribute('hidden')));
+  assert.equal(ids.erros.textContent, '0');
+  assert.equal(ids.tentadas.textContent, 'Nenhuma');
+  assert(ids.teclado.children.every(botao => !botao.disabled));
+});
+test('SVG mantém as seis partes na ordem do desenho', () => {
+  const html = fs.readFileSync('public/index.html', 'utf8');
+  const nomes = [...html.matchAll(/data-parte="([^"]+)"/g)].map(item => item[1]);
+  assert.deepEqual(nomes, ['cabeca', 'tronco', 'braco-esquerdo', 'braco-direito', 'perna-esquerda', 'perna-direita']);
 });

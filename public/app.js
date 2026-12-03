@@ -33,7 +33,7 @@ function renderizar() {
   }
   errosEl.textContent = String(erros);
   tentadasEl.textContent = [...tentadas].join(', ') || 'Nenhuma';
-  partes.forEach((parte, indice) => { parte.hidden = indice >= erros; });
+  partes.forEach((parte, indice) => { parte.toggleAttribute('hidden', indice >= erros); });
   titulo.textContent = `Forca: ${erros} de 6 erros`;
   for (const botao of botoes) {
     const usada = tentadas.has(botao.textContent);
