@@ -1,0 +1,34 @@
+:root { font-family: system-ui, sans-serif; color: #202d2b; background: #f3f0e7; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 940px; margin: auto; padding: 48px 24px 24px; }
+header p { margin: 0 0 12px; }
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.045em; margin: 0 0 16px; line-height: 1.1; }
+p { line-height: 1.6; }
+.partida { display: grid; grid-template-columns: 240px 1fr; gap: 48px; align-items: center; margin: 40px 0; padding: 32px; background: #fffdf7; }
+figure { margin: 0; text-align: center; }
+svg { width: 100%; max-height: 260px; }
+svg g { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.corpo { color: #a43d2c; }
+[hidden] { display: none !important; }
+#status { min-height: 3.2em; margin: 0 0 12px; }
+#palavra { display: flex; flex-wrap: wrap; gap: 8px; font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 700; }
+.letra { min-width: 24px; text-align: center; border-bottom: 2px solid currentColor; padding-bottom: 4px; }
+.tentativas { min-height: 3.2em; }
+#teclado { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 20px 0; }
+button { font: inherit; font-weight: 600; border: 1px solid #b6c0ba; background: #fffdf7; color: inherit; min-height: 44px; cursor: pointer; }
+button:hover:not(:disabled) { background: #e4ebe5; }
+button:focus-visible { outline: 3px solid #b25716; outline-offset: 3px; }
+button:disabled { cursor: default; opacity: .5; }
+button.certa { background: #d8ebdc; color: #204b2b; opacity: 1; }
+button.errada { background: #f6dfd8; color: #863221; opacity: 1; text-decoration: line-through; }
+#nova-partida { padding: 10px 22px; color: white; background: #245c48; border-color: #245c48; }
+#nova-partida:hover:not(:disabled) { background: #173e30; }
+.dica, footer { font-size: .875rem; }
+footer { padding-top: 12px; }
+@media (max-width: 650px) {
+  main { padding: 28px 16px; }
+  .partida { grid-template-columns: 1fr; gap: 24px; padding: 24px 16px; margin: 24px 0; }
+  svg { max-height: 180px; }
+  #teclado { grid-template-columns: repeat(7, 1fr); }
+}

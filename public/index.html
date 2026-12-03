@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jogo da Forca</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main data-ui>
+    <header><p>Uma letra de cada vez.</p><h1>Jogo da Forca</h1><p>Descubra a palavra antes de cometer seis erros.</p></header>
+    <section class="partida" aria-label="Partida">
+      <figure>
+        <svg viewBox="0 0 240 260" role="img" aria-labelledby="desenho-titulo">
+          <title id="desenho-titulo">Forca: 0 de 6 erros</title>
+          <g class="estrutura"><path d="M25 240H215M60 240V20H160V50M60 60L100 20"/></g>
+          <g class="corpo">
+            <circle data-parte cx="160" cy="73" r="23" hidden/>
+            <path data-parte d="M160 96V160" hidden/>
+            <path data-parte d="M160 110L125 140" hidden/>
+            <path data-parte d="M160 110L195 140" hidden/>
+            <path data-parte d="M160 160L130 205" hidden/>
+            <path data-parte d="M160 160L190 205" hidden/>
+          </g>
+        </svg>
+        <figcaption>Erros: <strong id="erros">0</strong> de 6</figcaption>
+      </figure>
+      <div class="controles">
+        <p id="status" role="status" aria-live="polite">Preparando a partida…</p>
+        <div id="palavra" aria-label="Palavra a descobrir">_ _ _ _</div>
+        <p class="tentativas">Letras tentadas: <span id="tentadas">Nenhuma</span></p>
+        <div id="teclado" aria-label="Escolha uma letra"></div>
+        <button id="nova-partida" type="button">Nova partida</button>
+        <p class="dica">Use os botões ou as letras do seu teclado.</p>
+      </div>
+    </section>
+    <noscript>Ative o JavaScript para jogar.</noscript>
+    <footer>Palavras do universo da programação.</footer>
+  </main>
+</body>
+</html>
