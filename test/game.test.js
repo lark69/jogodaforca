@@ -44,3 +44,16 @@ test('falha da API permite tentar novamente e bloqueia palpites', async () => {
   assert.equal(ids['nova-partida'].disabled, false);
   assert(ids.teclado.children.every(b => b.disabled));
 });
+test('clique no teclado acerta letra e entradas inválidas são ignoradas', async () => {
+  const { ids, tecla } = await partida();
+  ids.teclado.children.find(b => b.textContent === 'N').listeners.click();
+  tecla('1'); tecla('Enter'); tecla('á');
+  assert.equal(ids.tentadas.textContent, 'N');
+  assert.equal(ids.palavra.children[0].textContent, 'N');
+  assert.equal(ids.palavra.children[1].textContent, '_');
+});
+test('resposta inválida da API mantém partida bloqueada', async () => {
+  const { ids } = await partida(async () => ({ ok: true, json: async () => ({ palavra: '' }) }));
+  assert.match(ids.status.textContent, /Não foi possível/);
+  assert(ids.teclado.children.every(b => b.disabled));
+});
