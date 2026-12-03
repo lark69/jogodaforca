@@ -2,6 +2,7 @@
 
 const palavraEl = document.getElementById('palavra');
 const errosEl = document.getElementById('erros');
+const acertosEl = document.getElementById('acertos');
 const tentadasEl = document.getElementById('tentadas');
 const statusEl = document.getElementById('status');
 const tecladoEl = document.getElementById('teclado');
@@ -32,6 +33,7 @@ function renderizar() {
     palavraEl.append(item);
   }
   errosEl.textContent = String(erros);
+  acertosEl.textContent = String([...tentadas].filter(letra => palavra.includes(letra)).length);
   tentadasEl.textContent = [...tentadas].join(', ') || 'Nenhuma';
   partes.forEach((parte, indice) => { parte.toggleAttribute('hidden', indice >= erros); });
   titulo.textContent = `Forca: ${erros} de 6 erros`;

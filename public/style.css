@@ -7,6 +7,8 @@ h1 { font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.045em; margin: 0 0 1
 p { line-height: 1.6; }
 .partida { display: grid; grid-template-columns: 240px 1fr; gap: 48px; align-items: center; margin: 40px 0; padding: 32px; background: #fffdf7; }
 figure { margin: 0; text-align: center; }
+.placar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin-top: 12px; }
+.placar span { white-space: nowrap; }
 svg { width: 100%; max-height: 260px; }
 svg g { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .corpo { color: #a43d2c; }
